@@ -1,0 +1,56 @@
+import pandas as pd
+import numpy as np
+
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+import pickle
+
+
+train_df = pd.read_csv('Training.csv')
+test_df = pd.read_csv('Testing.csv')
+
+print("Training shape:", train_df.shape)
+print("Testing shape:", test_df.shape)
+
+
+train_df.head()
+
+
+X_train = train_df.drop('prognosis', axis=1)
+y_train = train_df['prognosis']
+
+X_test = test_df.drop('prognosis', axis=1)
+y_test = test_df['prognosis']
+
+
+model = RandomForestClassifier(
+    n_estimators=100,
+    random_state=42
+)
+
+
+
+model.fit(X_train, y_train)
+print("Model training completed!")
+
+
+
+predictions = model.predict(X_test)
+accuracy = accuracy_score(y_test, predictions)
+
+print("Model Accuracy:", accuracy)
+
+
+
+import pickle
+
+with open("symptom_model.pkl", "wb") as file:
+    pickle.dump(model, file)
+
+print("Model saved as symptom_model.pkl")
+
+
+sample_input = X_test.iloc[0].values.reshape(1, -1)
+print("Predicted Disease:", model.predict(sample_input))
+print("Actual Disease:", y_test.iloc[0])
+
